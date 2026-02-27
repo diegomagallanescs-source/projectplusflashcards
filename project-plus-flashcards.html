@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompTIA Project+ PK0-005 Study Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--surface:#1a1c25;--card:#22242f;--card-hover:#2a2d3a;
+  --accent:#6c63ff;--accent2:#ff6b9d;--accent3:#00d2ff;
+  --text:#e8e6f0;--text-dim:#8b89a0;--text-bright:#fff;
+  --border:#2e3040;--radius:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{max-width:900px;margin:0 auto;padding:20px}
+
+/* Header */
+.header{text-align:center;padding:40px 0 30px;position:relative}
+.header h1{font-family:'Space Mono',monospace;font-size:clamp(1.4rem,4vw,2rem);color:var(--text-bright);letter-spacing:-1px}
+.header .sub{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+
+/* Breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:8px;padding:10px 0 20px;font-size:.85rem;flex-wrap:wrap}
+.breadcrumb span{color:var(--text-dim);cursor:pointer;transition:.2s}
+.breadcrumb span:hover{color:var(--accent)}
+.breadcrumb .sep{color:var(--border);cursor:default}
+.breadcrumb .current{color:var(--text-bright);cursor:default}
+
+/* Section Cards */
+.sections{display:flex;flex-direction:column;gap:10px}
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.section-card:hover{background:var(--card-hover);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(108,99,255,.12)}
+.section-card .num{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent);margin-bottom:4px;font-weight:700}
+.section-card .title{font-weight:600;font-size:1rem;color:var(--text-bright)}
+.section-card .count{font-size:.75rem;color:var(--text-dim);margin-top:4px}
+.section-card::after{content:'→';position:absolute;right:20px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:1.2rem;transition:.2s}
+.section-card:hover::after{color:var(--accent);right:16px}
+
+/* Flashcard View */
+.flashcard-area{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0}
+.progress-bar{width:100%;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .3s}
+.progress-text{font-size:.8rem;color:var(--text-dim);font-family:'Space Mono',monospace;width:100%;display:flex;justify-content:space-between}
+
+.card-container{width:100%;min-height:280px;perspective:1000px;cursor:pointer}
+.card-inner{position:relative;width:100%;min-height:280px;transition:transform .5s;transform-style:preserve-3d}
+.card-inner.flipped{transform:rotateX(180deg)}
+.card-front,.card-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:36px 32px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.card-front{background:linear-gradient(145deg,var(--card),#1e2030);border:1px solid var(--border)}
+.card-back{background:linear-gradient(145deg,#1a1535,#1e2030);border:1px solid rgba(108,99,255,.3);transform:rotateX(180deg)}
+.card-front .label{font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-family:'Space Mono',monospace}
+.card-front .question{font-size:clamp(1rem,3vw,1.25rem);font-weight:600;color:var(--text-bright);line-height:1.5}
+.card-front .hint{font-size:.75rem;color:var(--text-dim);margin-top:20px}
+.card-back .answer{font-size:clamp(.9rem,2.5vw,1.05rem);color:var(--text);line-height:1.7;max-height:220px;overflow-y:auto;width:100%}
+.card-back .answer::-webkit-scrollbar{width:4px}
+.card-back .answer::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+
+.card-nav{display:flex;gap:12px;width:100%;justify-content:center;align-items:center;flex-wrap:wrap}
+.card-nav button{font-family:'DM Sans',sans-serif;padding:10px 28px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.9rem;cursor:pointer;transition:.2s;font-weight:500}
+.card-nav button:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff}
+.card-nav button:disabled{opacity:.3;cursor:not-allowed}
+.card-nav .shuffle-btn{background:none;border:1px solid var(--border);font-size:.8rem;padding:8px 16px}
+.card-nav .shuffle-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* Back button */
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--text-dim);font-size:.9rem;cursor:pointer;padding:8px 0;font-family:'DM Sans',sans-serif;transition:.2s}
+.back-btn:hover{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:600px){
+  .app{padding:14px}
+  .card-front,.card-back{padding:24px 20px}
+  .card-nav button{padding:10px 20px;font-size:.85rem}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ============ FLASHCARD DATA ============
+const DATA = [
+  {
+    id:"1.0", title:"Project Management Concepts",
+    subs:[
+      {
+        id:"1.1", title:"Basic Characteristics, Methodologies & Frameworks",
+        cards:[
+          {q:"What are the 5 basic characteristics of a project?",a:"Start and Finish, Unique, Reason/Purpose, Part of a Program, Part of a Portfolio"},
+          {q:"What does 'Start and Finish' mean for a project?",a:"Projects have a defined beginning and end, with specific goals, deliverables, and deadlines."},
+          {q:"What does 'Unique' mean for a project?",a:"Each project is distinct, with its own set of objectives, constraints, and requirements."},
+          {q:"What does 'Reason/Purpose' mean for a project?",a:"Projects are undertaken to achieve a particular aim or fulfill a specific need."},
+          {q:"What does 'Part of a Program' mean?",a:"Projects can be part of a larger program — a collection of related projects managed together to achieve strategic objectives."},
+          {q:"What does 'Part of a Portfolio' mean?",a:"Projects can be part of an organization's project portfolio — all ongoing and proposed projects managed to achieve organizational goals."},
+          {q:"What is Agile?",a:"A methodology offering flexibility, adaptability, and focus on delivering value to customers. Well-suited for IT projects where requirements change frequently."},
+          {q:"Name key characteristics of Agile.",a:"Iterative Development, Flexibility, Collaboration, Customer Involvement, Continuous Improvement, Empowered Teams, Adaptive Planning, Delivering Value Early."},
+          {q:"What are sprints in Agile?",a:"Smaller iterations or increments, typically lasting 2-4 weeks, each resulting in a potentially shippable product increment."},
+          {q:"What is DevSecOps?",a:"A methodology that integrates security practices into the DevOps process, building security into the development lifecycle from the outset."},
+          {q:"Name key DevSecOps practices.",a:"Automation, Collaboration, CI/CD, Shift Left, Security as Code, Threat Modeling, Continuous Monitoring."},
+          {q:"What does 'Shift Left' mean in DevSecOps?",a:"Security considerations are addressed early in the development process rather than in later stages."},
+          {q:"What is DevOps?",a:"A methodology focused on integrating development and operations teams to improve collaboration and productivity throughout the SDLC."},
+          {q:"Name key DevOps practices.",a:"Automation, Continuous Integration (CI), Continuous Delivery (CD), Infrastructure as Code (IaC), Monitoring and Feedback, Cultural Shift."},
+          {q:"What is Infrastructure as Code (IaC)?",a:"Managing and provisioning infrastructure through code and automation tools, enabling repeatability, scalability, and version control."},
+          {q:"What is Kanban?",a:"A visual framework for managing work processes that emphasizes continuous delivery, limiting WIP, visualizing workflow, and optimizing flow."},
+          {q:"What are key Kanban practices?",a:"Visualizing Work, Limiting Work in Progress (WIP), Managing Flow, Continuous Improvement, Explicit Policies, Feedback Loops, Flexibility."},
+          {q:"What is PRINCE2?",a:"Projects IN Controlled Environments — a structured project management methodology with defined stages, business justification, defined roles, and controlled change management."},
+          {q:"What are the 7 PRINCE2 principles?",a:"Continued business justification, learning from experience, defined roles and responsibilities, managing by stages, managing by exception, focus on products, tailoring to suit the project."},
+          {q:"What are the 7 PRINCE2 themes?",a:"Business case, organization, quality, plans, risk, change, and progress."},
+          {q:"What is SDLC?",a:"Software Development Life Cycle — a process to design, develop, test, and deploy software. Phases: Requirements Gathering, Analysis, Design, Implementation, Testing, Deployment, Maintenance."},
+          {q:"What is Scrum?",a:"An iterative and incremental agile framework for product development using sprints, with defined roles (Scrum Master, Product Owner, Dev Team), artifacts, and events."},
+          {q:"What are the 3 Scrum roles?",a:"Scrum Master (facilitator), Product Owner (maximizes value, prioritizes backlog), Development Team (delivers increments)."},
+          {q:"What are the key Scrum artifacts?",a:"Product Backlog (prioritized list of all work), Sprint Backlog (selected items for the sprint), and the Increment (shippable product)."},
+          {q:"What are the key Scrum events?",a:"Sprint, Sprint Planning, Daily Stand-up, Sprint Review, Sprint Retrospective."},
+          {q:"What is SAFe?",a:"Scaled Agile Framework — helps enterprises scale agile and lean practices beyond single teams to larger programs and portfolios."},
+          {q:"What are Agile Release Trains (ARTs)?",a:"Long-lived teams of Agile teams (50-125 people) that deliver value in a value stream. The primary organizing construct in SAFe."},
+          {q:"What are Program Increments (PIs)?",a:"Timeboxed iterations (8-12 weeks) during which an ART delivers incremental value as working, tested software."},
+          {q:"What is Extreme Programming (XP)?",a:"An agile methodology emphasizing pair programming, test-driven development, continuous integration, and frequent releases."},
+          {q:"Name key XP practices.",a:"Incremental Development, Continuous Integration, TDD, Pair Programming, Simple Design, Customer Involvement, Collective Code Ownership, Continuous Refactoring, Small Releases."},
+          {q:"What is Waterfall?",a:"A traditional, linear, sequential (predictive) approach. Phases: Requirements, Design, Implementation, Testing, Deployment, Maintenance. Each phase must complete before the next begins."},
+          {q:"What happens if requirements change during Waterfall?",a:"The project must revert to phase one. Changes are costly and time-consuming because they may require rework of earlier phases."},
+        ]
+      },
+      {
+        id:"1.2", title:"Agile vs. Waterfall Concepts",
+        cards:[
+          {q:"How does tolerance for change differ between Agile and Waterfall?",a:"Agile: Highly flexible, requirements can adjust throughout. Waterfall: Less flexible, requirements defined upfront, changes are costly."},
+          {q:"What cultural environments favor Agile vs. Waterfall?",a:"Agile: Cultures valuing teamwork and innovation. Waterfall: Cultures preferring strict hierarchies and clear role delineation."},
+          {q:"When is Agile best suited developmentally?",a:"Projects with evolving requirements or where the final product is unclear at the outset."},
+          {q:"When is Waterfall best suited developmentally?",a:"Projects with well-defined and stable requirements, where the end product is clear from the beginning."},
+          {q:"How do team sizes differ between Agile and Waterfall?",a:"Agile teams are often smaller for better communication. Waterfall projects may involve larger teams needing specialists for each phase."},
+          {q:"How does communication differ in Agile?",a:"Frequent meetings (daily stand-ups, sprint planning, retrospectives) and informal communication channels like face-to-face and messaging."},
+          {q:"How does communication differ in Waterfall?",a:"Formal documentation (requirements specs, design documents, progress reports) and scheduled meetings at key milestones."},
+          {q:"What is the Product Owner role in Agile?",a:"Represents customer interests, prioritizes features, and provides feedback throughout development."},
+          {q:"How does resource commitment differ?",a:"Agile: Ongoing commitment in short sprint cycles. Waterfall: Less ongoing commitment as tasks are completed sequentially with less overlap."},
+        ]
+      },
+      {
+        id:"1.3", title:"Change Control Process",
+        cards:[
+          {q:"What are the steps of the change control process?",a:"Create/receive request → Log in change control log → Preliminary review → Impact assessment → Document recommendations → Determine decision makers → Escalate to CCB if needed → Document status → Communicate → Update plan → Implement → Validate → Communicate deployment."},
+          {q:"What is the Change Control Board (CCB)?",a:"A group responsible for reviewing, approving, and managing changes to a project, ensuring changes align with project objectives."},
+          {q:"What is the difference between product change and project change?",a:"Product change affects the product being delivered. Project change affects the project itself (scope, schedule, resources)."},
+          {q:"What is scope creep?",a:"Uncontrolled expansion of project scope. Must be monitored and evaluated against project objectives and constraints."},
+          {q:"What is included in a change control log?",a:"Nature of the change, who requested it, associated deadlines, impact assessment, approval status, and decision documentation."},
+        ]
+      },
+      {
+        id:"1.4", title:"Risk Management Activities",
+        cards:[
+          {q:"Name common general risk categories.",a:"New projects, new management, regulatory changes, digital transformation, infrastructure end-of-life, mergers/acquisitions, reorganization, major cybersecurity events."},
+          {q:"What is the difference between known and unknown risks?",a:"Known risks: Identified and assessed from past experience. Unknown risks: Not previously encountered, requiring proactive identification and analysis."},
+          {q:"What are the 4 strategies for negative risks?",a:"Accept, Avoid, Mitigate, Transfer."},
+          {q:"What are the 4 strategies for positive risks?",a:"Accept, Enhance, Exploit, Share."},
+          {q:"What is qualitative risk analysis?",a:"Assessing risks based on interconnectivity with other project elements and their detectability/visibility."},
+          {q:"What is quantitative risk analysis?",a:"Using mathematical models or simulations to predict the likelihood and impact of risks on project outcomes."},
+          {q:"What is a contingency/fallback plan?",a:"Alternative strategies or courses of action to address potential risks and minimize their impact on project objectives."},
+          {q:"What does 'Transfer' mean as a risk response?",a:"Shifting the risk to a third party, such as through insurance or outsourcing."},
+        ]
+      },
+      {
+        id:"1.5", title:"Issue Management Activities",
+        cards:[
+          {q:"What is an escalation path in issue management?",a:"A clear chain defining who should be contacted at each stage of issue resolution, starting with the project team and moving up to higher management."},
+          {q:"What is a root cause analysis?",a:"A thorough analysis to identify why issues occur, enabling more effective solutions and preventing similar future problems."},
+          {q:"How are issues prioritized?",a:"By severity, impact to project, urgency, and scope of impact to organization."},
+          {q:"What is a workaround in issue management?",a:"A temporary solution to mitigate the effects of critical issues while long-term solutions are being developed."},
+          {q:"Why is outcome documentation important?",a:"It records how issues were resolved, lessons learned, and changes made — serving as a reference for future projects and process improvement."},
+          {q:"What is the connection between issues and changes?",a:"Changes may arise from addressing issues, or issues may be discovered during change implementation. Understanding this helps manage both effectively."},
+        ]
+      },
+      {
+        id:"1.6", title:"Schedule Development & Management",
+        cards:[
+          {q:"What are the 4 types of dependencies?",a:"Hard Logic/Mandatory, Soft Logic/Discretionary, External, Internal."},
+          {q:"What are the 4 successor/predecessor relationships?",a:"Start-to-Start (SS), Start-to-Finish (SF), Finish-to-Finish (FF), Finish-to-Start (FS)."},
+          {q:"What is Finish-to-Start (FS)?",a:"The successor activity cannot start until the predecessor activity has finished. Most common relationship."},
+          {q:"What is resource loading?",a:"Assigning resources (human, equipment, etc.) to project activities based on availability and skill sets."},
+          {q:"What are story points?",a:"A relative estimation unit used in agile to represent the effort required to implement a user story."},
+          {q:"What is critical path analysis?",a:"Identifying the longest sequence of dependent activities that determines the shortest possible project duration."},
+          {q:"What is the difference between revising a baseline and rebaselining?",a:"Revise baseline: Adjustments to reflect changes. Rebaseline: Completely resetting the baseline due to significant changes in scope/objectives."},
+          {q:"What are contingency reserves/buffers?",a:"Additional time or resources allocated to account for uncertainties or risks in project estimates."},
+        ]
+      },
+      {
+        id:"1.7", title:"Quality vs. Performance Management",
+        cards:[
+          {q:"What is the purpose of a retrospective/lessons learned?",a:"Quality: Reflect on processes, identify improvements, document best practices. Performance: Analyze performance against goals, derive lessons for improvement."},
+          {q:"What is a Sprint Review?",a:"Quality: Demo completed work and gather feedback. Performance: Assess team productivity, quality of deliverables, adherence to sprint goals."},
+          {q:"What is an SLA?",a:"Service-Level Agreement — a contract defining level of service. Quality: defect rates, response times. Performance: uptime, latency, throughput."},
+          {q:"What are KPIs and OKRs?",a:"KPIs: Key Performance Indicators. OKRs: Objectives and Key Results. Used to measure project completion time, budget adherence, defect density, customer satisfaction, etc."},
+          {q:"What are Cost Variance (CV) and Schedule Variance (SV)?",a:"Metrics to assess variance between planned and actual costs or schedules. Used in both quality and performance management."},
+          {q:"What is Verification vs. Validation?",a:"Verification: Confirms product meets specified requirements. Validation: Ensures it satisfies customer needs and expectations."},
+        ]
+      },
+      {
+        id:"1.8", title:"Communication Management",
+        cards:[
+          {q:"What is synchronous vs. asynchronous communication?",a:"Synchronous: Real-time (calls, video). Asynchronous: Doesn't require immediate response (email, forums)."},
+          {q:"Name 4 types of communication to assess.",a:"Written vs. Verbal, Formal vs. Informal, External vs. Internal, Synchronous vs. Asynchronous."},
+          {q:"What are common communication challenges?",a:"Language barriers, time zones/geographical factors, technological factors, cultural differences."},
+          {q:"What are the 3 aspects of maintaining communication records?",a:"Communication Security (encryption, access controls), Communication Integrity (accurate and unaltered), Communication Archiving (systematic storage and retrieval)."},
+          {q:"How do you control project communication?",a:"Escalating communication issues to higher authority and periodically revising the communication plan."},
+        ]
+      },
+      {
+        id:"1.9", title:"Meeting Management Techniques",
+        cards:[
+          {q:"What are the two main types of meetings?",a:"Collaborative (workshops, focus groups, JAD/JAR, brainstorming) and Informative (demos, stand-ups, status meetings, refinement, steering committee)."},
+          {q:"What are the key meeting roles?",a:"Facilitator (leads and manages discussion), Scribe (takes notes and records action items), Attendees/Target Audience."},
+          {q:"What is timeboxing?",a:"Allocating specific time limits to each agenda item to keep discussions focused and the meeting on schedule."},
+          {q:"What should action items include?",a:"Specific tasks, responsibilities, deadlines, and who is responsible for each item."},
+          {q:"What are meeting minutes?",a:"Detailed records of discussions, decisions, action items, and relevant information. Prepared by the scribe and distributed for review."},
+        ]
+      },
+      {
+        id:"1.10", title:"Team & Resource Management",
+        cards:[
+          {q:"What are the 3 organizational structures?",a:"Matrix (dual reporting), Projectized (organized around projects, PM has full authority), Functional (grouped by function, PM has limited authority)."},
+          {q:"What are the stages of the resource life cycle?",a:"Acquisition, Maintenance, Decommissioning, Succession Planning."},
+          {q:"What are the types of resources?",a:"Human, Physical, Capital. Can be Internal vs. External, Shared vs. Dedicated."},
+          {q:"What is a gap analysis?",a:"Assessing variance between current and desired states in features/functionality, skills, and utilization."},
+          {q:"What are the stages of the team life cycle?",a:"Forming, Storming, Norming, Performing, Adjourning."},
+          {q:"What does the Project Manager do?",a:"Responsible for overall project planning, execution, and delivery. Manages resources, schedules, budgets, risks, and stakeholders."},
+          {q:"What does the Product Owner do?",a:"Represents stakeholder interests, defines and prioritizes features/requirements, works closely with the development team."},
+          {q:"What does the Scrum Master do?",a:"Facilitates the Scrum process, removes obstacles, fosters collaboration, acts as a servant-leader."},
+          {q:"What is the PMO?",a:"Project Management Office — a centralized group responsible for standardizing PM practices, providing governance, tools, templates, and support."},
+        ]
+      },
+      {
+        id:"1.11", title:"Procurement & Vendor Selection",
+        cards:[
+          {q:"What are the 4 resource procurement methods?",a:"Build (create internally), Buy (purchase externally), Lease (rent temporarily), Subscription/Pay-as-you-go."},
+          {q:"What is an RFP?",a:"Request for Proposal — formal document soliciting proposals with detailed requirements, objectives, scope, and evaluation criteria."},
+          {q:"What is the difference between RFP, RFB, RFQ, and RFI?",a:"RFP: Detailed proposals. RFB: Bids on defined specs. RFQ: Price quotations. RFI: Gather vendor capability information."},
+          {q:"What is best value vs. lowest cost?",a:"Best value evaluates quality, reliability, and reputation against pricing. Lowest cost simply selects the cheapest option."},
+          {q:"Name the main contract types.",a:"Time and Material, Unit Price, Fixed Price, Cost Plus, Maintenance Agreement, Master Service Agreement."},
+          {q:"What is a Fixed Price contract?",a:"Agreed-upon price for the entire project. Provides cost predictability but may lack flexibility for changes."},
+          {q:"What is a Cost Plus contract?",a:"Payment covering the cost of resources plus an additional fee. Offers transparency but may incentivize vendors to increase costs."},
+          {q:"What is a Statement of Work (SOW)?",a:"Detailed description of work to be performed, including deliverables, milestones, and acceptance criteria."},
+          {q:"What is an NDA?",a:"Non-Disclosure Agreement — protects confidential information shared during the procurement process."},
+        ]
+      }
+    ]
+  },
+  {
+    id:"2.0", title:"Project Life Cycle Phases",
+    subs:[
+      {
+        id:"2.1", title:"Discovery/Concept Phase Artifacts",
+        cards:[
+          {q:"What is a Business Case?",a:"Outlines rationale for the project — purpose, expected benefits, and alignment with organizational goals."},
+          {q:"What is ROI Analysis?",a:"Return on Investment — quantifies potential return from investing resources. Helps stakeholders assess financial viability."},
+          {q:"What is Current State vs. Future State?",a:"Artifacts comparing where the organization stands now vs. where it aims to be after the project, identifying gaps and opportunities."},
+          {q:"What is a Prequalified Vendor?",a:"A vendor pre-screened and approved based on capabilities, experience, and resources to minimize selection risks."},
+          {q:"What is CapEx vs. OpEx?",a:"CapEx: Capital expenses — investments in long-term assets. OpEx: Operational expenses — day-to-day costs."},
+        ]
+      },
+      {
+        id:"2.2", title:"Initiation Phase Activities",
+        cards:[
+          {q:"What is a Project Charter?",a:"A formal document authorizing the project and giving the PM authority to use organizational resources. Includes objectives, scope, stakeholders."},
+          {q:"What does SMART stand for (project objectives)?",a:"Specific, Measurable, Achievable, Relevant, Time-bound."},
+          {q:"What is a Responsibility Assignment Matrix (RAM/RACI)?",a:"R=Responsible, A=Accountable, C=Consulted, I=Informed. Clarifies roles and responsibilities for each task."},
+          {q:"What happens during a project kickoff meeting?",a:"Key stakeholders launch the project, review the charter, objectives, scope, roles, communication channels, set expectations, and build enthusiasm."},
+          {q:"What is a Records Management Plan?",a:"Defines how project data and documents will be collected, stored, managed, organized, and maintained throughout the lifecycle."},
+        ]
+      },
+      {
+        id:"2.3", title:"Planning Phase Activities",
+        cards:[
+          {q:"What activities occur during the planning phase?",a:"Assess resources, assign resources, train team, develop communication plan, detailed scope, WBS, schedule, budget, QA plan, risk assessment, transition plan, PM plan."},
+          {q:"What is a Work Breakdown Structure (WBS)?",a:"A hierarchical decomposition of project scope into smaller, more manageable units of work."},
+          {q:"What is the Minimally Viable Product (MVP)?",a:"The core features or deliverables that must be completed for the project to be considered successful."},
+          {q:"What does a transition/release plan include?",a:"Operational training, go-live strategy, operational handoff procedures, considerations for internal and external audiences."},
+          {q:"What is a project baseline?",a:"The approved scope, schedule, and budget against which project progress is measured."},
+        ]
+      },
+      {
+        id:"2.4", title:"Execution Phase Activities",
+        cards:[
+          {q:"What are the main execution phase activities?",a:"Execute tasks per plan, implement change management, manage vendors, conduct meetings, track/report, update budget/timeline, manage conflict, coordinate phase gate reviews."},
+          {q:"What is organizational change management?",a:"Preparing the organization, processes, and people for changes. Includes training, ensuring adoption, reinforcement, communication, documentation, and new processes."},
+          {q:"What are the 5 conflict resolution techniques?",a:"Smoothing (minimize disagreement), Forcing (impose solution), Compromise (negotiate), Collaboration (satisfy all parties), Avoiding (postpone)."},
+          {q:"What is a phase gate review?",a:"A review at the end of a project phase to evaluate outcomes, ensure alignment with objectives, and determine whether to proceed."},
+          {q:"What types of tracking/reporting exist?",a:"Team touch points, risk reporting, external status reporting, overall progress reporting, gap analysis, ad hoc reporting."},
+        ]
+      },
+      {
+        id:"2.5", title:"Closing Phase Activities",
+        cards:[
+          {q:"What are the key closing phase activities?",a:"Project evaluation, validate deliverables, close contracts, remove access, release resources, closure meeting, closeout report, collect feedback, archive docs, budget reconciliation, rewards, sign-off."},
+          {q:"What is a Project Closeout Report?",a:"A comprehensive document summarizing the entire project lifecycle — objectives, deliverables, milestones, budget, schedule, risks, and lessons learned."},
+          {q:"What is budget reconciliation?",a:"Reviewing and reconciling the project budget to ensure all expenses are accounted for and align with allocated funds."},
+          {q:"Why is project sign-off important?",a:"Formal acceptance from stakeholders confirming all requirements have been met and the project is officially closed."},
+          {q:"Why archive documentation?",a:"Ensures easy access to project information for future reference, audits, and organizational knowledge management."},
+        ]
+      }
+    ]
+  },
+  {
+    id:"3.0", title:"Tools and Documentation",
+    subs:[
+      {
+        id:"3.1", title:"Tools Throughout the Project Life Cycle",
+        cards:[
+          {q:"What is a Gantt Chart?",a:"A bar chart showing project schedule with start/finish dates, task dependencies, deadlines, and overall progress."},
+          {q:"What is a PERT Chart?",a:"Program Evaluation Review Technique — a network diagram using optimistic, pessimistic, and most likely time estimates to calculate expected project duration."},
+          {q:"What is a Budget Burndown Chart?",a:"Tracks expenditure of funds against the budgeted amount over time to monitor project costs."},
+          {q:"What is a Milestone Chart?",a:"Highlights key events or achievements with their respective deadlines — a snapshot of significant project milestones."},
+          {q:"What is a Risk Register?",a:"A comprehensive document cataloging all identified risks, their likelihood, impact, and proposed responses."},
+          {q:"What is a Requirements Traceability Matrix (RTM)?",a:"Links project requirements to deliverables that fulfill them, ensuring each requirement is addressed throughout the lifecycle."},
+          {q:"What is an Issue Log?",a:"Documents and tracks problems or roadblocks — includes description, priority, status, and assigned owner."},
+          {q:"What is a Project Dashboard?",a:"A visual summary of key project metrics and performance indicators providing real-time insights into progress and health."},
+        ]
+      },
+      {
+        id:"3.2", title:"Project Management Productivity Tools",
+        cards:[
+          {q:"What are the main communication tool categories?",a:"Email, SMS, Chat, Telephone, Meetings/Face-to-face, Video, Enterprise Social Media."},
+          {q:"What are key collaboration tools?",a:"Real-time multi-authoring editors, file sharing platforms, workflow/e-signature platforms, whiteboards, wiki knowledge bases."},
+          {q:"What are key meeting tools?",a:"Real-time surveys/polling, calendaring tools, print media, conferencing platforms."},
+          {q:"Cloud-based vs. On-premises solutions?",a:"Cloud: Flexibility, scalability, access from anywhere. On-premises: Greater control over data and security."},
+          {q:"What are documentation/office production tools?",a:"Word processing, spreadsheets, presentations, charting/diagramming tools."},
+        ]
+      },
+      {
+        id:"3.3", title:"Quality & Performance Charts",
+        cards:[
+          {q:"What is a Pareto Chart?",a:"Bar chart showing data in descending order of frequency with cumulative percentages. Based on the 80/20 rule — 80% of effects come from 20% of causes."},
+          {q:"What is a Histogram?",a:"Graphical representation of data distribution showing frequency/count of data points within specified intervals."},
+          {q:"What is a Fishbone/Ishikawa Diagram?",a:"A cause-and-effect diagram with a central spine (problem) and branches representing categories of potential causes (people, process, equipment, environment)."},
+          {q:"What is a Control Chart?",a:"Statistical tool monitoring process variation over time with a central line (mean) and upper/lower control limits. Distinguishes common cause from special cause variation."},
+          {q:"What is a Burndown Chart?",a:"Displays remaining work over iterations/sprints, tracking progress toward completing the project scope."},
+          {q:"What is a Velocity Chart?",a:"Tracks the amount of work (story points) completed by a team in each sprint to forecast future progress."},
+          {q:"What is a Decision Tree?",a:"Graphical representation of decision points, alternatives, and outcomes to evaluate courses of action based on risks, rewards, and probabilities."},
+          {q:"What is a Scatter Diagram?",a:"Examines the relationship between two variables on a Cartesian plane to reveal correlation patterns."},
+        ]
+      }
+    ]
+  },
+  {
+    id:"4.0", title:"Basics of IT and Governance",
+    subs:[
+      {
+        id:"4.1", title:"ESG Factors in Project Management",
+        cards:[
+          {q:"What does ESG stand for?",a:"Environmental, Social, and Governance — criteria for evaluating sustainability and ethical impact."},
+          {q:"What should you assess regarding project environmental impact?",a:"Resource consumption, waste generation, pollution, ecological impacts — both local and global. Use eco-friendly materials, minimize energy, proper waste management."},
+          {q:"Why is awareness of regulations and standards important?",a:"Ensures the project operates within legal boundaries, minimizes fines, legal disputes, and reputational damage. Example: ISO 14001."},
+          {q:"How can projects impact company brand value?",a:"Positively: Sustainability and ethical practices attract conscious consumers. Negatively: Environmental harm or ethical lapses erode trust."},
+        ]
+      },
+      {
+        id:"4.2", title:"Information Security Concepts",
+        cards:[
+          {q:"What are the 4 areas of information security?",a:"Physical Security, Operational Security, Digital Security, Data Security."},
+          {q:"What does physical security include?",a:"Mobile device considerations (encryption, biometrics), removable media considerations, facility access controls."},
+          {q:"What does digital security include?",a:"Resource access and permissions, remote access restrictions, multi-factor authentication."},
+          {q:"What is data classification?",a:"Classifying project data based on sensitivity and importance — including intellectual property, trade secrets, national security — to determine protection levels."},
+          {q:"What does 'need-to-know basis' mean?",a:"Restricting access to sensitive information to only those individuals who have a legitimate need to know, minimizing breach risk."},
+          {q:"What does operational security include?",a:"Background screening and clearance requirements for team members accessing sensitive information."},
+        ]
+      },
+      {
+        id:"4.3", title:"Compliance & Privacy Considerations",
+        cards:[
+          {q:"What is PII?",a:"Personally Identifiable Information — any data that could identify a specific individual (name, address, SSN, email)."},
+          {q:"What is PHI?",a:"Personal Health Information — any information related to an individual's health status, healthcare provision, or payment for healthcare."},
+          {q:"What is GDPR?",a:"General Data Protection Regulation — EU regulation imposing strict requirements for data protection, consent, breach notifications, and right to erasure."},
+          {q:"What is HIPAA?",a:"Health Insurance Portability and Accountability Act — US regulation for handling PHI with requirements for security, privacy, and safeguards."},
+          {q:"What is CCPA?",a:"California Consumer Privacy Act — grants consumers rights regarding personal information and obliges businesses to disclose data practices."},
+        ]
+      },
+      {
+        id:"4.4", title:"Basic IT Concepts",
+        cards:[
+          {q:"What are the 3 main cloud service models?",a:"IaaS (Infrastructure as a Service), PaaS (Platform as a Service), SaaS (Software as a Service)."},
+          {q:"What is IaaS?",a:"Cloud model providing virtualized computing resources (servers, storage, networking) on a pay-as-you-go basis."},
+          {q:"What is PaaS?",a:"Cloud model providing a platform for customers to develop, run, and manage applications without managing infrastructure."},
+          {q:"What is SaaS?",a:"Cloud model where software is hosted by a third party and available over the internet on a subscription basis."},
+          {q:"What is ERP?",a:"Enterprise Resource Planning — integrated software managing core business processes like finance, HR, inventory, and supply chain."},
+          {q:"What is a Data Warehouse?",a:"A centralized repository for storing and analyzing large volumes of structured and unstructured data from various sources."},
+          {q:"What is multi-tiered architecture?",a:"A design separating application layers (presentation, application logic, data storage) to improve scalability, performance, and maintainability."},
+        ]
+      },
+      {
+        id:"4.5", title:"Operational Change-Control Processes",
+        cards:[
+          {q:"What does IT infrastructure change control include?",a:"Downtime/maintenance window schedules, customer notifications, rollback plans, validation checks."},
+          {q:"What does software change control include?",a:"Requirements definition, risk assessment, testing (automated & manual), approval, customer notifications, release."},
+          {q:"How does cloud differ from on-premises change control?",a:"Cloud: Coordinate with provider, managed services, automated deployment. On-premises: Greater control but requires meticulous planning and execution."},
+          {q:"What is CI/CD?",a:"Continuous Integration/Continuous Deployment — automating code integration, testing, and deployment to production frequently and consistently."},
+          {q:"What is the difference between production and staging environments?",a:"Production: Live systems serving end-users with stringent validation. Staging/Beta: Testing environment mimicking production for validation before deployment."},
+        ]
+      }
+    ]
+  }
+];
+
+// ============ APP STATE ============
+let state = {view:"home", sectionIdx:null, subIdx:null, cardIdx:0, flipped:false, shuffled:false};
+
+function render(){
+  const app = document.getElementById("app");
+  if(state.view==="home") renderHome(app);
+  else if(state.view==="section") renderSection(app);
+  else if(state.view==="cards") renderCards(app);
+}
+
+function renderHome(el){
+  let html = `<div class="header"><div class="badge">Study Guide</div><h1>CompTIA Project+ PK0-005</h1><p class="sub">Click a section to start studying</p></div><div class="sections">`;
+  DATA.forEach((s,i)=>{
+    const total = s.subs.reduce((a,b)=>a+b.cards.length,0);
+    html+=`<div class="section-card" onclick="go('section',${i})"><div class="num">${s.id}</div><div class="title">${s.title}</div><div class="count">${s.subs.length} objectives · ${total} cards</div></div>`;
+  });
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+function renderSection(el){
+  const s=DATA[state.sectionIdx];
+  let html=`<button class="back-btn" onclick="go('home')">← All Sections</button>`;
+  html+=`<div class="header" style="padding:20px 0 16px"><div class="badge">${s.id}</div><h1>${s.title}</h1></div><div class="sections">`;
+  s.subs.forEach((sub,i)=>{
+    html+=`<div class="section-card" onclick="go('cards',${state.sectionIdx},${i})"><div class="num">${sub.id}</div><div class="title">${sub.title}</div><div class="count">${sub.cards.length} flashcards</div></div>`;
+  });
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+function renderCards(el){
+  const s=DATA[state.sectionIdx];
+  const sub=s.subs[state.subIdx];
+  const cards=sub.cards;
+  const c=cards[state.cardIdx];
+  const pct=((state.cardIdx+1)/cards.length*100).toFixed(0);
+
+  let html=`<button class="back-btn" onclick="go('section',${state.sectionIdx})">← ${s.id} ${s.title}</button>`;
+  html+=`<div class="flashcard-area">`;
+  html+=`<div class="progress-text"><span>${sub.id} — ${sub.title}</span><span>${state.cardIdx+1} / ${cards.length}</span></div>`;
+  html+=`<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+  html+=`<div class="card-container" onclick="flip()"><div class="card-inner ${state.flipped?'flipped':''}">`;
+  html+=`<div class="card-front"><div class="label">Question</div><div class="question">${c.q}</div><div class="hint">Click to reveal answer</div></div>`;
+  html+=`<div class="card-back"><div class="answer">${c.a}</div></div>`;
+  html+=`</div></div>`;
+  html+=`<div class="card-nav">`;
+  html+=`<button ${state.cardIdx===0?'disabled':''} onclick="nav(-1)">← Prev</button>`;
+  html+=`<button class="shuffle-btn" onclick="toggleShuffle()">${state.shuffled?'🔀 Shuffled':'🔀 Shuffle'}</button>`;
+  html+=`<button ${state.cardIdx===cards.length-1?'disabled':''} onclick="nav(1)">Next →</button>`;
+  html+=`</div></div>`;
+  el.innerHTML=html;
+}
+
+function go(view, sIdx, subIdx){
+  state.view=view;
+  if(sIdx!==undefined) state.sectionIdx=sIdx;
+  if(subIdx!==undefined) state.subIdx=subIdx;
+  state.cardIdx=0; state.flipped=false; state.shuffled=false;
+  render();
+  window.scrollTo(0,0);
+}
+
+function flip(){state.flipped=!state.flipped;render();}
+function nav(dir){
+  state.cardIdx+=dir;
+  state.flipped=false;
+  render();
+}
+
+function toggleShuffle(){
+  const sub=DATA[state.sectionIdx].subs[state.subIdx];
+  if(!state.shuffled){
+    for(let i=sub.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sub.cards[i],sub.cards[j]]=[sub.cards[j],sub.cards[i]];}
+    state.shuffled=true;
+  } else {
+    // We can't un-shuffle easily, so just re-shuffle
+    for(let i=sub.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sub.cards[i],sub.cards[j]]=[sub.cards[j],sub.cards[i]];}
+  }
+  state.cardIdx=0; state.flipped=false;
+  render();
+}
+
+// Keyboard nav
+document.addEventListener("keydown",e=>{
+  if(state.view!=="cards") return;
+  const cards=DATA[state.sectionIdx].subs[state.subIdx].cards;
+  if(e.key==="ArrowRight"&&state.cardIdx<cards.length-1) nav(1);
+  if(e.key==="ArrowLeft"&&state.cardIdx>0) nav(-1);
+  if(e.key===" "||e.key==="Enter"){e.preventDefault();flip();}
+});
+
+render();
+</script>
+</body>
+</html>
