@@ -12,6 +12,8 @@
   --accent:#6c63ff;--accent2:#ff6b9d;--accent3:#00d2ff;
   --text:#e8e6f0;--text-dim:#8b89a0;--text-bright:#fff;
   --border:#2e3040;--radius:14px;
+  --green:#22c55e;--green-dim:#16a34a;--red:#ef4444;--red-dim:#dc2626;
+  --orange:#f59e0b;--gold:#fbbf24;
 }
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 .app{max-width:900px;margin:0 auto;padding:20px}
@@ -69,11 +71,121 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--text-dim);font-size:.9rem;cursor:pointer;padding:8px 0;font-family:'DM Sans',sans-serif;transition:.2s}
 .back-btn:hover{color:var(--accent)}
 
+/* ============ HOME LAYOUT: TWO COLUMNS ============ */
+.home-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px}
+.home-col-header{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.home-col-header .icon{font-size:1rem}
+
+/* ============ MATCH GAME ============ */
+.match-section-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.match-section-card:hover{background:var(--card-hover);border-color:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,107,157,.12)}
+.match-section-card .num{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent2);margin-bottom:4px;font-weight:700}
+.match-section-card .title{font-weight:600;font-size:.95rem;color:var(--text-bright)}
+.match-section-card .count{font-size:.75rem;color:var(--text-dim);margin-top:4px}
+.match-section-card::after{content:'🎮';position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:1.1rem;transition:.2s}
+.match-section-card:hover::after{right:16px}
+
+/* Match game board */
+.match-header{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 0;flex-wrap:wrap;gap:12px}
+.match-timer{font-family:'Space Mono',monospace;font-size:1.6rem;color:var(--accent3);font-weight:700;display:flex;align-items:center;gap:8px}
+.match-timer .timer-icon{font-size:1.2rem}
+.match-stats{display:flex;gap:16px;font-size:.85rem;color:var(--text-dim);font-family:'Space Mono',monospace}
+.match-stats .stat{display:flex;align-items:center;gap:4px}
+.match-stats .stat-val{color:var(--text-bright);font-weight:700}
+
+.match-board{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;padding:12px 0}
+.match-col-label{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.5px;text-align:center;padding-bottom:8px}
+
+.match-tiles{display:flex;flex-direction:column;gap:8px}
+
+.match-tile{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;cursor:pointer;transition:all .18s ease;
+  font-size:.82rem;line-height:1.45;color:var(--text);position:relative;
+  user-select:none;min-height:52px;display:flex;align-items:center;
+}
+.match-tile:hover:not(.matched):not(.selected){
+  background:var(--card-hover);border-color:rgba(108,99,255,.4);transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(0,0,0,.2);
+}
+.match-tile.selected{
+  border-color:var(--accent);background:rgba(108,99,255,.1);
+  box-shadow:0 0 20px rgba(108,99,255,.15);transform:scale(1.02);
+}
+.match-tile.selected.is-def{
+  border-color:var(--accent2);background:rgba(255,107,157,.08);
+  box-shadow:0 0 20px rgba(255,107,157,.15);
+}
+.match-tile.wrong{
+  animation:shake .4s ease;border-color:var(--red) !important;
+  background:rgba(239,68,68,.08) !important;
+}
+.match-tile.matched{
+  border-color:var(--green) !important;background:rgba(34,197,94,.06) !important;
+  opacity:.5;pointer-events:none;transform:scale(.97);
+}
+.match-tile .tile-num{
+  font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent);
+  margin-right:10px;font-weight:700;flex-shrink:0;
+}
+.match-tile.is-def .tile-num{color:var(--accent2)}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+
+@keyframes matchPop{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+  100%{transform:scale(.97)}
+}
+
+.match-tile.just-matched{
+  animation:matchPop .35s ease;
+}
+
+/* Results screen */
+.results-screen{text-align:center;padding:40px 0}
+.results-screen .trophy{font-size:4rem;margin-bottom:16px;animation:trophyBounce .6s ease}
+@keyframes trophyBounce{
+  0%{transform:scale(0) rotate(-10deg);opacity:0}
+  50%{transform:scale(1.2) rotate(5deg)}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+.results-screen h2{font-family:'Space Mono',monospace;font-size:1.6rem;color:var(--text-bright);margin-bottom:8px}
+.results-screen .time-result{font-family:'Space Mono',monospace;font-size:2.2rem;color:var(--accent3);font-weight:700;margin:16px 0}
+.results-screen .sub-stats{display:flex;justify-content:center;gap:28px;margin:20px 0 32px;font-size:.9rem;color:var(--text-dim)}
+.results-screen .sub-stats .s-val{color:var(--text-bright);font-weight:700;display:block;font-size:1.1rem;margin-top:2px}
+.results-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.results-btns button{font-family:'DM Sans',sans-serif;padding:12px 28px;border-radius:12px;border:none;font-size:.95rem;cursor:pointer;transition:.2s;font-weight:600}
+.btn-retry{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-retry:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(108,99,255,.3)}
+.btn-home{background:var(--card);border:1px solid var(--border) !important;color:var(--text)}
+.btn-home:hover{background:var(--card-hover);border-color:var(--accent) !important}
+
+/* Star rating */
+.stars{font-size:2rem;letter-spacing:6px;margin:12px 0}
+.star{opacity:.2;transition:opacity .3s}
+.star.earned{opacity:1;animation:starPop .4s ease backwards}
+@keyframes starPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+.star:nth-child(1){animation-delay:.1s}
+.star:nth-child(2){animation-delay:.25s}
+.star:nth-child(3){animation-delay:.4s}
+
 /* Responsive */
+@media(max-width:700px){
+  .home-layout{grid-template-columns:1fr;gap:20px}
+  .match-board{grid-template-columns:1fr;gap:20px}
+}
 @media(max-width:600px){
   .app{padding:14px}
   .card-front,.card-back{padding:24px 20px}
   .card-nav button{padding:10px 20px;font-size:.85rem}
+  .match-tile{font-size:.78rem;padding:12px 14px}
 }
 </style>
 </head>
@@ -399,26 +511,64 @@ const DATA = [
   }
 ];
 
+// ============ MATCH GAME CONFIG ============
+const MATCH_PAIR_COUNT = 6; // number of pairs per game
+
 // ============ APP STATE ============
 let state = {view:"home", sectionIdx:null, subIdx:null, cardIdx:0, flipped:false, shuffled:false};
+
+// Match game state
+let matchState = {
+  sectionIdx:null,
+  pairs:[], // [{q, a, id}]
+  terms:[], // shuffled terms (left col)
+  defs:[], // shuffled defs (right col)
+  selectedTerm:null, // index in terms
+  selectedDef:null, // index in defs
+  matchedIds:new Set(),
+  wrongPair:null, // {term, def}
+  attempts:0,
+  startTime:null,
+  elapsed:0,
+  timerInterval:null,
+  done:false,
+};
 
 function render(){
   const app = document.getElementById("app");
   if(state.view==="home") renderHome(app);
   else if(state.view==="section") renderSection(app);
   else if(state.view==="cards") renderCards(app);
+  else if(state.view==="match") renderMatch(app);
+  else if(state.view==="matchResult") renderMatchResult(app);
 }
 
+// ============ HOME ============
 function renderHome(el){
-  let html = `<div class="header"><div class="badge">Study Guide</div><h1>CompTIA Project+ PK0-005</h1><p class="sub">Click a section to start studying</p></div><div class="sections">`;
+  let html = `<div class="header"><div class="badge">Study Guide</div><h1>CompTIA Project+ PK0-005</h1><p class="sub">Study flashcards or test yourself with the matching game</p></div>`;
+  html += `<div class="home-layout">`;
+
+  // Left col: Study Cards
+  html += `<div><div class="home-col-header"><span class="icon">📚</span> Study Cards</div><div class="sections">`;
   DATA.forEach((s,i)=>{
     const total = s.subs.reduce((a,b)=>a+b.cards.length,0);
     html+=`<div class="section-card" onclick="go('section',${i})"><div class="num">${s.id}</div><div class="title">${s.title}</div><div class="count">${s.subs.length} objectives · ${total} cards</div></div>`;
   });
-  html+=`</div>`;
+  html+=`</div></div>`;
+
+  // Right col: Match Game
+  html += `<div><div class="home-col-header"><span class="icon">🎮</span> Match Game</div><div class="sections">`;
+  DATA.forEach((s,i)=>{
+    const total = s.subs.reduce((a,b)=>a+b.cards.length,0);
+    html+=`<div class="match-section-card" onclick="startMatch(${i})"><div class="num">${s.id}</div><div class="title">${s.title}</div><div class="count">${MATCH_PAIR_COUNT} random pairs · Beat the clock</div></div>`;
+  });
+  html+=`</div></div>`;
+
+  html += `</div>`;
   el.innerHTML=html;
 }
 
+// ============ SECTION ============
 function renderSection(el){
   const s=DATA[state.sectionIdx];
   let html=`<button class="back-btn" onclick="go('home')">← All Sections</button>`;
@@ -430,6 +580,7 @@ function renderSection(el){
   el.innerHTML=html;
 }
 
+// ============ FLASHCARDS ============
 function renderCards(el){
   const s=DATA[state.sectionIdx];
   const sub=s.subs[state.subIdx];
@@ -453,7 +604,257 @@ function renderCards(el){
   el.innerHTML=html;
 }
 
+// ============ MATCH GAME ============
+function startMatch(sectionIdx){
+  // Gather all cards from section
+  const section = DATA[sectionIdx];
+  let allCards = [];
+  section.subs.forEach(sub => {
+    sub.cards.forEach(c => allCards.push({q:c.q, a:c.a}));
+  });
+
+  // Pure random selection every time
+  shuffle(allCards);
+  const selected = allCards.slice(0, Math.min(MATCH_PAIR_COUNT, allCards.length));
+
+  const pairs = selected.map((c,i) => ({q:c.q, a:c.a, id:i}));
+
+  // Create separate shuffled arrays for terms and defs
+  const terms = pairs.map(p => ({text:p.q, id:p.id}));
+  const defs = pairs.map(p => ({text:p.a, id:p.id}));
+  shuffle(terms);
+  shuffle(defs);
+
+  matchState = {
+    sectionIdx,
+    pairs,
+    terms,
+    defs,
+    selectedTerm:null,
+    selectedDef:null,
+    matchedIds:new Set(),
+    wrongPair:null,
+    attempts:0,
+    startTime:Date.now(),
+    elapsed:0,
+    timerInterval:null,
+    done:false,
+  };
+
+  // Start timer
+  matchState.timerInterval = setInterval(()=>{
+    if(!matchState.done){
+      matchState.elapsed = Date.now() - matchState.startTime;
+      updateTimerDisplay();
+    }
+  }, 100);
+
+  state.view = "match";
+  render();
+}
+
+function updateTimerDisplay(){
+  const el = document.getElementById("match-timer-val");
+  if(el) el.textContent = formatTime(matchState.elapsed);
+}
+
+function formatTime(ms){
+  const totalSec = Math.floor(ms/1000);
+  const min = Math.floor(totalSec/60);
+  const sec = totalSec % 60;
+  const tenths = Math.floor((ms % 1000)/100);
+  return `${min}:${sec.toString().padStart(2,'0')}.${tenths}`;
+}
+
+function renderMatch(el){
+  const section = DATA[matchState.sectionIdx];
+  const matched = matchState.matchedIds.size;
+  const total = matchState.pairs.length;
+
+  let html = `<button class="back-btn" onclick="exitMatch()">← Back to Home</button>`;
+  html += `<div class="header" style="padding:16px 0 8px"><div class="badge">Match Game</div><h1 style="font-size:clamp(1.1rem,3vw,1.5rem)">${section.id} — ${section.title}</h1></div>`;
+
+  // Stats bar
+  html += `<div class="match-header">`;
+  html += `<div class="match-timer"><span class="timer-icon">⏱</span> <span id="match-timer-val">${formatTime(matchState.elapsed)}</span></div>`;
+  html += `<div class="match-stats">`;
+  html += `<div class="stat">Matched: <span class="stat-val">&nbsp;${matched}/${total}</span></div>`;
+  html += `<div class="stat">Attempts: <span class="stat-val">&nbsp;${matchState.attempts}</span></div>`;
+  html += `</div></div>`;
+
+  // Progress
+  const pct = (matched/total*100).toFixed(0);
+  html += `<div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--accent3))"></div></div>`;
+
+  // Board
+  html += `<div class="match-board">`;
+  html += `<div><div class="match-col-label">Terms</div><div class="match-tiles">`;
+  matchState.terms.forEach((t,i)=>{
+    const isMatched = matchState.matchedIds.has(t.id);
+    const isSelected = matchState.selectedTerm === i;
+    const isWrong = matchState.wrongPair && matchState.wrongPair.term === i;
+    const justMatched = isMatched && matchState.justMatchedId === t.id;
+    let cls = "match-tile";
+    if(isMatched) cls += " matched";
+    if(isSelected) cls += " selected";
+    if(isWrong) cls += " wrong";
+    if(justMatched) cls += " just-matched";
+    html += `<div class="${cls}" onclick="selectTerm(${i})"><span class="tile-num">${i+1}</span>${truncate(t.text, 90)}</div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div><div class="match-col-label">Definitions</div><div class="match-tiles">`;
+  matchState.defs.forEach((d,i)=>{
+    const isMatched = matchState.matchedIds.has(d.id);
+    const isSelected = matchState.selectedDef === i;
+    const isWrong = matchState.wrongPair && matchState.wrongPair.def === i;
+    const justMatched = isMatched && matchState.justMatchedId === d.id;
+    let cls = "match-tile is-def";
+    if(isMatched) cls += " matched";
+    if(isSelected) cls += " selected";
+    if(isWrong) cls += " wrong";
+    if(justMatched) cls += " just-matched";
+    html += `<div class="${cls}" onclick="selectDef(${i})"><span class="tile-num">${String.fromCharCode(65+i)}</span>${truncate(d.text, 100)}</div>`;
+  });
+  html += `</div></div>`;
+  html += `</div>`;
+
+  el.innerHTML = html;
+}
+
+function truncate(str, max){
+  if(str.length <= max) return str;
+  return str.slice(0, max-1) + '…';
+}
+
+function selectTerm(idx){
+  if(matchState.done) return;
+  if(matchState.matchedIds.has(matchState.terms[idx].id)) return;
+  matchState.wrongPair = null;
+  matchState.selectedTerm = idx;
+
+  if(matchState.selectedDef !== null) {
+    checkMatch();
+  } else {
+    render();
+  }
+}
+
+function selectDef(idx){
+  if(matchState.done) return;
+  if(matchState.matchedIds.has(matchState.defs[idx].id)) return;
+  matchState.wrongPair = null;
+  matchState.selectedDef = idx;
+
+  if(matchState.selectedTerm !== null) {
+    checkMatch();
+  } else {
+    render();
+  }
+}
+
+function checkMatch(){
+  const tIdx = matchState.selectedTerm;
+  const dIdx = matchState.selectedDef;
+  const term = matchState.terms[tIdx];
+  const def = matchState.defs[dIdx];
+  matchState.attempts++;
+
+  if(term.id === def.id){
+    // Correct match
+    matchState.matchedIds.add(term.id);
+    matchState.justMatchedId = term.id;
+    matchState.selectedTerm = null;
+    matchState.selectedDef = null;
+    matchState.wrongPair = null;
+
+    if(matchState.matchedIds.size === matchState.pairs.length){
+      // Game over!
+      matchState.done = true;
+      matchState.elapsed = Date.now() - matchState.startTime;
+      clearInterval(matchState.timerInterval);
+      render();
+      setTimeout(()=>{
+        state.view = "matchResult";
+        render();
+      }, 600);
+      return;
+    }
+    render();
+  } else {
+    // Wrong
+    matchState.wrongPair = {term:tIdx, def:dIdx};
+    render();
+    setTimeout(()=>{
+      matchState.wrongPair = null;
+      matchState.selectedTerm = null;
+      matchState.selectedDef = null;
+      render();
+    }, 500);
+  }
+}
+
+// ============ MATCH RESULTS ============
+function renderMatchResult(el){
+  const section = DATA[matchState.sectionIdx];
+  const time = matchState.elapsed;
+  const attempts = matchState.attempts;
+  const pairs = matchState.pairs.length;
+  const accuracy = pairs > 0 ? Math.round((pairs/attempts)*100) : 0;
+
+  // Star rating: 3 stars = perfect (attempts == pairs), 2 = <=pairs+2, 1 = rest
+  let stars = 1;
+  if(attempts <= pairs) stars = 3;
+  else if(attempts <= pairs + 2) stars = 2;
+
+  let trophy = "🏆";
+  if(stars === 3) trophy = "🏆";
+  else if(stars === 2) trophy = "⭐";
+  else trophy = "👍";
+
+  let msg = "Nice work!";
+  if(stars === 3) msg = "Perfect Score!";
+  else if(stars === 2) msg = "Great Job!";
+
+  let html = `<div class="results-screen">`;
+  html += `<div class="trophy">${trophy}</div>`;
+  html += `<h2>${msg}</h2>`;
+  html += `<div class="stars">`;
+  for(let i=0;i<3;i++){
+    html += `<span class="star ${i<stars?'earned':''}">⭐</span>`;
+  }
+  html += `</div>`;
+  html += `<div class="time-result">${formatTime(time)}</div>`;
+  html += `<p style="color:var(--text-dim);font-size:.85rem;margin-top:-4px">${section.id} — ${section.title}</p>`;
+  html += `<div class="sub-stats">`;
+  html += `<div>Pairs<span class="s-val">${pairs}</span></div>`;
+  html += `<div>Attempts<span class="s-val">${attempts}</span></div>`;
+  html += `<div>Accuracy<span class="s-val">${accuracy}%</span></div>`;
+  html += `</div>`;
+  html += `<div class="results-btns">`;
+  html += `<button class="btn-retry" onclick="startMatch(${matchState.sectionIdx})">🔄 Play Again</button>`;
+  html += `<button class="btn-home" onclick="go('home')">🏠 Home</button>`;
+  html += `</div></div>`;
+
+  el.innerHTML = html;
+}
+
+function exitMatch(){
+  clearInterval(matchState.timerInterval);
+  go('home');
+}
+
+// ============ UTILITIES ============
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
 function go(view, sIdx, subIdx){
+  clearInterval(matchState.timerInterval);
   state.view=view;
   if(sIdx!==undefined) state.sectionIdx=sIdx;
   if(subIdx!==undefined) state.subIdx=subIdx;
@@ -471,13 +872,8 @@ function nav(dir){
 
 function toggleShuffle(){
   const sub=DATA[state.sectionIdx].subs[state.subIdx];
-  if(!state.shuffled){
-    for(let i=sub.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sub.cards[i],sub.cards[j]]=[sub.cards[j],sub.cards[i]];}
-    state.shuffled=true;
-  } else {
-    // We can't un-shuffle easily, so just re-shuffle
-    for(let i=sub.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sub.cards[i],sub.cards[j]]=[sub.cards[j],sub.cards[i]];}
-  }
+  for(let i=sub.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sub.cards[i],sub.cards[j]]=[sub.cards[j],sub.cards[i]];}
+  state.shuffled=true;
   state.cardIdx=0; state.flipped=false;
   render();
 }
